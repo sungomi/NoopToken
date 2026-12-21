@@ -1155,6 +1155,7 @@ UI_HTML = r"""<!DOCTYPE html>
               </div>
               <div class="box-body ${isBoxFolded ? 'folded' : ''}">
                 ${barsHtml}
+                ${box.quota_notice ? `<span class="bar-reset">${escapeHtml(box.quota_notice)}</span>` : ""}
               </div>
             </div>
           </div>

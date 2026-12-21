@@ -477,6 +477,13 @@ def fetch_antigravity_usage(cfg: Dict[str, Any], force: bool = False) -> Dict[st
                 })
 
     if boxes:
+        # Default order only. Explicit drag-and-drop preferences apply later.
+        boxes.sort(key=lambda box: "gemini" not in box["title"].lower())
+        for box in boxes:
+            if "gemini" in box["title"].lower() and not any(
+                "Weekly" in bar["name"] for bar in box["bars"]
+            ):
+                box["quota_notice"] = "주간 한도 · Google에서 별도 수치 미제공"
         plan_name = cfg.get("auth", {}).get("antigravity", {}).get("plan", "")
         if not plan_name and token:
             try:

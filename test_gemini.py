@@ -18,8 +18,12 @@ class GeminiQuotaTests(unittest.TestCase):
             return p.fetch_antigravity_usage(cfg, force=True)["boxes"]
 
         groups = [{"displayName": "Claude", "buckets": [{"remainingFraction": 1}]}]
-        self.assertEqual([b["remaining_pct"] for b in fetch(.975, groups)], [100, 97.5])
-        self.assertEqual(fetch(0, groups)[1]["remaining_pct"], 0)
+        self.assertEqual([b["remaining_pct"] for b in fetch(.975, groups)], [97.5, 100])
+        first = fetch(0, groups)[0]
+        self.assertEqual(first["title"], "Gemini")
+        self.assertIn("quota_notice", first)
+        self.assertEqual(first["remaining_pct"], 0)
         self.assertEqual(len(fetch(None, groups)), 1)
-        groups.append({"displayName": "Gemini", "buckets": [{"remaining": {"remainingFraction": 0}}]})
-        self.assertEqual([b["remaining_pct"] for b in fetch(.9, groups)], [100, 0])
+        groups.append({"displayName": "Gemini", "buckets": [{"window": "weekly", "remaining": {"remainingFraction": 0}}]})
+        self.assertEqual([b["remaining_pct"] for b in fetch(.9, groups)], [0, 100])
+        self.assertNotIn("quota_notice", fetch(.9, groups)[0])
