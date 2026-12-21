@@ -367,6 +367,12 @@ UI_HTML = r"""<!DOCTYPE html>
   .pill-btn svg { width: 13px; height: 13px; stroke: currentColor; fill: none; stroke-width: 2; pointer-events: none; }
   body.compact .pill-btn { height: 26px; padding: 0 8.5px; font-size: 11px; border-radius: 7px; }
 
+  .pin-toggle svg { transform: rotate(35deg); pointer-events: none; stroke-linejoin: round; }
+  .pin-toggle[aria-pressed="true"] { background: var(--accent); color: white; border-color: var(--accent); }
+  .pin-toggle[aria-pressed="true"] svg { transform: none; fill: currentColor; }
+  .pin-toggle:disabled { opacity: .65; }
+  @media (max-width: 365px) { .compact-brand span { display: none; } }
+
   .scroll-area {
     flex: 1;
     overflow-y: auto;
@@ -725,6 +731,10 @@ UI_HTML = r"""<!DOCTYPE html>
     <div class="sidebar-footer">
       <div class="sidebar-btn-row">
         <button class="collapse-btn" onclick="toggleCompact()">미니 위젯</button>
+        <button class="theme-btn pin-toggle" aria-label="항상 위에 고정" aria-pressed="false"
+                onpointerdown="event.stopPropagation()" onmousedown="event.stopPropagation()" onclick="togglePin()">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12l-2 2v6l3 3v1H5v-1l3-3V5Z"/><path d="M12 15v7"/></svg>
+        </button>
         <button class="theme-btn" id="btnThemeToggle" onclick="toggleTheme()" title="라이트 / 다크 테마 전환"></button>
       </div>
       <div class="sidebar-meta">
@@ -744,6 +754,10 @@ UI_HTML = r"""<!DOCTYPE html>
         <button class="pill-btn active" id="btnDisplayModeCompact" onclick="toggleDisplayMode()">사용량</button>
         <button class="pill-btn" id="btnGlobalRefreshCompact" onmousedown="event.stopPropagation()" onpointerdown="event.stopPropagation()" onclick="manualGlobalRefresh()" title="새로고침 (5초 쿨다운)">
           <svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
+        </button>
+        <button class="pill-btn pin-toggle" aria-label="항상 위에 고정" aria-pressed="false"
+                onpointerdown="event.stopPropagation()" onmousedown="event.stopPropagation()" onclick="togglePin()">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12l-2 2v6l3 3v1H5v-1l3-3V5Z"/><path d="M12 15v7"/></svg>
         </button>
         <button class="pill-btn" onclick="toggleCompact()" title="전체 창으로 확장">확장</button>
       </div>
@@ -806,13 +820,6 @@ UI_HTML = r"""<!DOCTYPE html>
               <div class="setting-desc">사용량 80%·90% 도달 및 한도 리셋 시 데스크톱 알림을 보냅니다.</div>
             </div>
             <button class="pill-btn active" id="btnNotify" onclick="toggleNotifications()">알림 켜짐</button>
-          </div>
-          <div class="setting-row">
-            <div>
-              <div class="setting-title">창 항상 위에 고정</div>
-              <div class="setting-desc">다른 창 위에 NoopToken을 항상 띄워 둡니다.</div>
-            </div>
-            <button class="pill-btn" id="btnPin" onclick="togglePin()">꺼짐</button>
           </div>
           <div class="setting-row">
             <div>
@@ -1396,16 +1403,17 @@ UI_HTML = r"""<!DOCTYPE html>
     } catch (e) {}
   }
 
+  const pinButtons = document.querySelectorAll(".pin-toggle");
   function renderPin() {
-    const btn = document.getElementById("btnPin");
-    btn.classList.toggle("active", alwaysOnTop);
-    btn.textContent = alwaysOnTop ? "고정 켜짐" : "꺼짐";
+    for (const btn of pinButtons) {
+      btn.setAttribute("aria-pressed", String(alwaysOnTop));
+      btn.title = alwaysOnTop ? "항상 위 고정 해제" : "항상 위에 고정";
+    }
   }
   renderPin();
 
   async function togglePin() {
-    const btn = document.getElementById("btnPin");
-    btn.disabled = true;
+    pinButtons.forEach(btn => btn.disabled = true);
     try {
       const response = await fetch("/api/window", {
         method: "POST",
@@ -1416,9 +1424,9 @@ UI_HTML = r"""<!DOCTYPE html>
       alwaysOnTop = !alwaysOnTop;
       renderPin();
     } catch (e) {
-      btn.textContent = "변경 실패 · 재시도";
+      pinButtons.forEach(btn => btn.title = "변경 실패 · 재시도");
     } finally {
-      btn.disabled = false;
+      pinButtons.forEach(btn => btn.disabled = false);
     }
   }
 
@@ -2057,14 +2065,13 @@ class WidgetApi:
 GLOBAL_API = WidgetApi()
 
 
-def _set_windows_pin(pid: int, enabled: bool) -> bool:
+def _windows_form(pid: int):
     """Target the visible main form in the GUI process, independent of its caption."""
     import ctypes
     from ctypes import wintypes as wt
 
     user = ctypes.WinDLL("user32")
     callback = ctypes.WINFUNCTYPE(wt.BOOL, wt.HWND, wt.LPARAM)
-    user.SetWindowPos.argtypes = [wt.HWND, wt.HWND, *([ctypes.c_int] * 4), wt.UINT]
     handles = []
 
     @callback
@@ -2078,9 +2085,18 @@ def _set_windows_pin(pid: int, enabled: bool) -> bool:
         return True
 
     user.EnumWindows(collect, 0)
-    if not handles:
+    return handles[0] if handles else None
+
+
+def _set_windows_pin(pid: int, enabled: bool) -> bool:
+    import ctypes
+    from ctypes import wintypes as wt
+
+    hwnd = _windows_form(pid)
+    if not hwnd:
         return False
-    hwnd = handles[0]
+    user = ctypes.WinDLL("user32")
+    user.SetWindowPos.argtypes = [wt.HWND, wt.HWND, *([ctypes.c_int] * 4), wt.UINT]
     if not user.SetWindowPos(hwnd, -1 if enabled else -2, 0, 0, 0, 0, 0x0013):
         return False
     return bool(user.GetWindowLongW(hwnd, -20) & 8) == enabled
@@ -2305,7 +2321,7 @@ class LocalHTTPHandler(BaseHTTPRequestHandler):
                         import ctypes
                         from ctypes import wintypes
                         user32 = ctypes.windll.user32
-                        hwnd = user32.FindWindowW(None, APP_NAME)
+                        hwnd = _windows_form(self.gui_pid)
                         if hwnd:
                             scale = 1.0
                             try:
