@@ -720,14 +720,14 @@ UI_HTML = r"""<!DOCTYPE html>
       </div>
       <div class="compact-actions">
         <button class="pill-btn active" id="btnDisplayModeCompact" onclick="toggleDisplayMode()">사용량</button>
-        <button class="pill-btn" id="btnGlobalRefreshCompact" onmousedown="event.stopPropagation()" onpointerdown="event.stopPropagation()" onclick="manualGlobalRefresh()" title="새로고침 (5초 쿨다운)">
-          <svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
-        </button>
         <button class="pill-btn pin-toggle" aria-label="항상 위에 고정" aria-pressed="false"
                 onpointerdown="event.stopPropagation()" onmousedown="event.stopPropagation()" onclick="togglePin()">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12l-2 2v6l3 3v1H5v-1l3-3V5Z"/><path d="M12 15v7"/></svg>
         </button>
         <button class="pill-btn" onclick="toggleCompact()" title="전체 창으로 확장">확장</button>
+        <button aria-label="전체 새로고침" class="pill-btn" id="btnGlobalRefreshCompact" onmousedown="event.stopPropagation()" onpointerdown="event.stopPropagation()" onclick="manualGlobalRefresh()" title="새로고침 (5초 쿨다운)">
+          <svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
+        </button>
       </div>
     </div>
 
@@ -738,13 +738,12 @@ UI_HTML = r"""<!DOCTYPE html>
       </div>
       <div class="page-actions">
         <button class="pill-btn active" id="btnDisplayMode" onclick="toggleDisplayMode()">사용량</button>
-        <button class="pill-btn" id="btnGlobalRefresh" onclick="manualGlobalRefresh()" title="전체 강제 새로고침 (5초 쿨다운)">
-          <svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
-          <span>새로고침</span>
-        </button>
         <button class="pill-btn pin-toggle" aria-label="항상 위에 고정" aria-pressed="false"
                 onpointerdown="event.stopPropagation()" onmousedown="event.stopPropagation()" onclick="togglePin()">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12l-2 2v6l3 3v1H5v-1l3-3V5Z"/><path d="M12 15v7"/></svg>
+        </button>
+        <button aria-label="전체 새로고침" class="pill-btn" id="btnGlobalRefresh" onclick="manualGlobalRefresh()" title="전체 강제 새로고침 (5초 쿨다운)">
+          <svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
         </button>
       </div>
     </header>
@@ -1451,7 +1450,6 @@ UI_HTML = r"""<!DOCTYPE html>
     showInfoModal(`${p.name} 계정 정보`, html);
   }
 
-  const GLOBAL_REFRESH_SVG = '<svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>';
   let globalCooldownEnd = 0;
   let providerCooldownEnd = {};
   let cooldownTickTimer = null;
@@ -1460,17 +1458,12 @@ UI_HTML = r"""<!DOCTYPE html>
     const now = Date.now();
     let anyActive = false;
 
-    const gBtn = document.getElementById("btnGlobalRefresh");
-    const gcBtn = document.getElementById("btnGlobalRefreshCompact");
     const remMsG = globalCooldownEnd - now;
-    if (remMsG > 0) {
-      anyActive = true;
-      const sec = Math.ceil(remMsG / 1000);
-      if (gBtn) { gBtn.disabled = true; gBtn.textContent = `${sec}s`; }
-      if (gcBtn) { gcBtn.disabled = true; gcBtn.textContent = `${sec}`; }
-    } else {
-      if (gBtn) { gBtn.disabled = false; gBtn.innerHTML = `${GLOBAL_REFRESH_SVG}<span>새로고침</span>`; }
-      if (gcBtn) { gcBtn.disabled = false; gcBtn.innerHTML = GLOBAL_REFRESH_SVG; }
+    anyActive = remMsG > 0;
+    for (const id of ["btnGlobalRefresh", "btnGlobalRefreshCompact"]) {
+      const btn = document.getElementById(id);
+      btn.disabled = remMsG > 0;
+      btn.title = btn.disabled ? `${Math.ceil(remMsG / 1000)}초 후 새로고침 가능` : "전체 새로고침";
     }
 
     document.querySelectorAll(".provider-refresh-btn[data-refresh-provider]").forEach(btn => {
