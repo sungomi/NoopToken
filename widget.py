@@ -839,7 +839,7 @@ UI_HTML = r"""<!DOCTYPE html>
 
 <script>
   let compactMode = false;
-  let alwaysOnTop = false;
+  let alwaysOnTop = __PIN_STATE__;
   let currentTab = "dashboard";
   let openPasteBoxes = {};
   let lastData = null;
@@ -1395,13 +1395,16 @@ UI_HTML = r"""<!DOCTYPE html>
     } catch (e) {}
   }
 
+  function renderPin() {
+    const btn = document.getElementById("btnPin");
+    btn.classList.toggle("active", alwaysOnTop);
+    btn.textContent = alwaysOnTop ? "고정 켜짐" : "꺼짐";
+  }
+  renderPin();
+
   async function togglePin() {
     alwaysOnTop = !alwaysOnTop;
-    const btn = document.getElementById("btnPin");
-    if (btn) {
-      btn.classList.toggle("active", alwaysOnTop);
-      btn.textContent = alwaysOnTop ? "고정 켜짐" : "꺼짐";
-    }
+    renderPin();
     try {
       await fetch("/api/window", {
         method: "POST",
@@ -2168,7 +2171,9 @@ class LocalHTTPHandler(BaseHTTPRequestHandler):
                 self.wfile.write(data)
                 return
 
-        body = UI_HTML.replace("__APP_VERSION__", APP_VERSION).encode("utf-8")
+        pin = bool(load_config().get("always_on_top", False))
+        body = (UI_HTML.replace("__APP_VERSION__", APP_VERSION)
+                .replace("__PIN_STATE__", json.dumps(pin)).encode("utf-8"))
         self.send_response(200)
         self.send_header("Content-Type", "text/html; charset=utf-8")
         self.end_headers()
@@ -2467,8 +2472,8 @@ def _patch_pywebview_winforms_deadlock() -> None:
                         if ico_path.exists():
                             from System.Drawing import Icon as DotNetIcon
                             browser.Icon = DotNetIcon(str(ico_path))
-                        # Hide duplicate small icon in the Windows title bar (app sidebar already displays the NoopToken icon; taskbar still uses the EXE icon)
-                        browser.ShowIcon = False
+                        browser.ShowIcon = True
+                        browser.TopMost = bool(window.on_top)
                     except Exception as icon_ex:
                         logging.warning(f"[GUI] Could not configure WinForms window icon: {icon_ex}")
                     wf.BrowserView.instances[window.uid] = browser
@@ -2648,6 +2653,8 @@ def main():
         import webview
 
         if platform.system() == "Windows":
+            import ctypes
+            ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID("com.sungomi.nooptoken")
             _patch_pywebview_winforms_deadlock()
 
         cfg = load_config()

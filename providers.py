@@ -49,7 +49,6 @@ PROVIDER_CACHE_TTL: Dict[str, float] = {
     "cursor": 15.0,
     "codex": 15.0,
 }
-_AGY_MODELS_CACHE: Dict[str, Any] = {"ts": 0.0, "models": {}}
 
 DEFAULT_CONFIG: Dict[str, Any] = {
     "always_on_top": True,
@@ -332,23 +331,17 @@ def fetch_antigravity_usage(cfg: Dict[str, Any], force: bool = False) -> Dict[st
         base_url = "https://daily-cloudcode-pa.googleapis.com"
 
         models_map: Dict[str, Any] = {}
-        if _AGY_MODELS_CACHE["models"] and (time.time() - _AGY_MODELS_CACHE["ts"]) < 600.0:
-            models_map = _AGY_MODELS_CACHE["models"]
-        else:
-            try:
-                r_mod = requests.post(
-                    f"{base_url}/v1internal:fetchAvailableModels",
-                    headers=headers,
-                    json={},
-                    timeout=3.5,
-                )
-                if r_mod.status_code == 200:
-                    models_map = r_mod.json().get("models") or {}
-                    if models_map:
-                        _AGY_MODELS_CACHE["ts"] = time.time()
-                        _AGY_MODELS_CACHE["models"] = models_map
-            except Exception:
-                pass
+        try:
+            r_mod = requests.post(
+                f"{base_url}/v1internal:fetchAvailableModels",
+                headers=headers,
+                json={},
+                timeout=3.5,
+            )
+            if r_mod.status_code == 200:
+                models_map = r_mod.json().get("models") or {}
+        except (requests.RequestException, ValueError):
+            pass
 
         def _base_model_name(name: str) -> str:
             return re.sub(
@@ -404,7 +397,7 @@ def fetch_antigravity_usage(cfg: Dict[str, Any], force: bool = False) -> Dict[st
                     for b in g.get("buckets") or []:
                         rem_val = b.get("remainingFraction")
                         if rem_val is None and isinstance(b.get("remaining"), dict):
-                            rem_val = b["remaining"].get("remainingFraction") or b["remaining"].get("value")
+                            rem_val = b["remaining"].get("remainingFraction", b["remaining"].get("value"))
                         if rem_val is not None:
                             pct = round(float(rem_val) * 100.0, 1)
                             r_dt = _parse_iso(b.get("resetTime"))
@@ -443,12 +436,45 @@ def fetch_antigravity_usage(cfg: Dict[str, Any], force: bool = False) -> Dict[st
                             "title": g_name,
                             "subtitle": ", ".join(box_models) if box_models else g_desc,
                             "models": box_models,
-                            "note": "Google 외부 OAuth API가 제공하는 모델만 표시됩니다. (Gemini 4 Argon / Hydrogen 등 IDE 내부 모델은 API에서 제공되지 않음)",
+                            "note": "Google API에서 제공하는 한도 비율입니다. 실제 토큰 개수와 다를 수 있습니다.",
                             "remaining_pct": box_min,
                             "bars": bars[:2],
                         })
         except Exception:
             pass
+
+        # Some accounts only get third-party groups in the summary.
+        if not any("gemini" in box["title"].lower() for box in boxes):
+            pools = {}
+            for mid, model in sorted(models_map.items()):
+                if not isinstance(model, dict) or not mid.lower().startswith("gemini"):
+                    continue
+                quota = model.get("quotaInfo")
+                if not isinstance(quota, dict):
+                    continue
+                try:
+                    fraction = float(quota.get("remainingFraction"))
+                except (TypeError, ValueError):
+                    continue
+                if not 0 <= fraction <= 1:
+                    continue
+                reset = _parse_iso(quota.get("resetTime"))
+                name = _base_model_name(model.get("displayName") or mid)
+                pools.setdefault((fraction, reset), []).append(name)
+            for idx, ((fraction, reset), names) in enumerate(pools.items()):
+                if reset and (earliest_reset is None or reset < earliest_reset):
+                    earliest_reset = reset
+                pct = round(fraction * 100, 1)
+                names = list(dict.fromkeys(names))
+                boxes.append({
+                    "id": f"agy_gemini_{idx}", "title": "Gemini",
+                    "subtitle": ", ".join(names), "models": names,
+                    "note": "잔여 비율과 초기화 시각이 같은 모델을 함께 표시합니다.",
+                    "remaining_pct": pct,
+                    "bars": [{"name": "Gemini 한도", "remaining_pct": pct,
+                              "reset_text": _format_reset_countdown(reset) or "—",
+                              "detail": f"{pct}%"}],
+                })
 
     if boxes:
         plan_name = cfg.get("auth", {}).get("antigravity", {}).get("plan", "")
@@ -480,7 +506,7 @@ def fetch_antigravity_usage(cfg: Dict[str, Any], force: bool = False) -> Dict[st
             "badge": plan_name,
             "plan": plan_name,
             "account": email or "Google OAuth",
-            "note": "Google 외부 OAuth API 기준 사용량만 표시됩니다. (Gemini 4 Argon / Hydrogen 등 IDE 내부 모델은 API 미제공)",
+            "note": "Google API에서 제공하는 한도 비율입니다. 실제 토큰 개수와 다를 수 있습니다.",
             "remaining_pct": primary_rem,
             "reset_text": _format_reset_countdown(earliest_reset) or "실시간 연동",
             "headline": f"대표 모델 {len(boxes)}개 그룹 ({total_bars}개 바)",
