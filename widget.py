@@ -1404,15 +1404,22 @@ UI_HTML = r"""<!DOCTYPE html>
   renderPin();
 
   async function togglePin() {
-    alwaysOnTop = !alwaysOnTop;
-    renderPin();
+    const btn = document.getElementById("btnPin");
+    btn.disabled = true;
     try {
-      await fetch("/api/window", {
+      const response = await fetch("/api/window", {
         method: "POST",
         headers: {"Content-Type": "application/json"},
-        body: JSON.stringify({always_on_top: alwaysOnTop})
+        body: JSON.stringify({always_on_top: !alwaysOnTop})
       });
-    } catch (e) {}
+      if (!response.ok) throw new Error("pin");
+      alwaysOnTop = !alwaysOnTop;
+      renderPin();
+    } catch (e) {
+      btn.textContent = "변경 실패 · 재시도";
+    } finally {
+      btn.disabled = false;
+    }
   }
 
   function escapeHtml(str) {
@@ -2050,7 +2057,37 @@ class WidgetApi:
 GLOBAL_API = WidgetApi()
 
 
+def _set_windows_pin(pid: int, enabled: bool) -> bool:
+    """Target the visible main form in the GUI process, independent of its caption."""
+    import ctypes
+    from ctypes import wintypes as wt
+
+    user = ctypes.WinDLL("user32")
+    callback = ctypes.WINFUNCTYPE(wt.BOOL, wt.HWND, wt.LPARAM)
+    user.SetWindowPos.argtypes = [wt.HWND, wt.HWND, *([ctypes.c_int] * 4), wt.UINT]
+    handles = []
+
+    @callback
+    def collect(hwnd, _):
+        owner = wt.DWORD()
+        handle = wt.HWND(hwnd)
+        user.GetWindowThreadProcessId(handle, ctypes.byref(owner))
+        if owner.value == pid and user.IsWindowVisible(handle) and not user.GetWindow(handle, 4):
+            handles.append(handle)
+            return False
+        return True
+
+    user.EnumWindows(collect, 0)
+    if not handles:
+        return False
+    hwnd = handles[0]
+    if not user.SetWindowPos(hwnd, -1 if enabled else -2, 0, 0, 0, 0, 0x0013):
+        return False
+    return bool(user.GetWindowLongW(hwnd, -20) & 8) == enabled
+
+
 class LocalHTTPHandler(BaseHTTPRequestHandler):
+    gui_pid = os.getpid()
     timeout = 10
 
     def log_message(self, format, *args):
@@ -2288,17 +2325,11 @@ class LocalHTTPHandler(BaseHTTPRequestHandler):
                     GLOBAL_API.set_compact(compact)
             if "always_on_top" in payload:
                 on_top = bool(payload["always_on_top"])
-                save_config({"always_on_top": on_top})
                 if platform.system() == "Windows":
-                    try:
-                        import ctypes
-                        user32 = ctypes.windll.user32
-                        hwnd = user32.FindWindowW(None, APP_NAME)
-                        if hwnd:
-                            z_order = -1 if on_top else -2
-                            user32.SetWindowPos(hwnd, z_order, 0, 0, 0, 0, 0x0001 | 0x0002 | 0x0010)
-                    except Exception:
-                        pass
+                    if not _set_windows_pin(self.gui_pid, on_top):
+                        self.send_error(503, "Cannot change window pin")
+                        return
+                    save_config({"always_on_top": on_top})
                 else:
                     GLOBAL_API.set_always_on_top(on_top)
             self.send_response(200)
@@ -2594,6 +2625,7 @@ def main():
     args = parser.parse_args()
 
     if args.server_worker:
+        LocalHTTPHandler.gui_pid = int(args.server_worker[1])
         _run_server_worker(int(args.server_worker[0]), int(args.server_worker[1]))
         return
 
