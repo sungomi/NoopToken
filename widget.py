@@ -315,34 +315,6 @@ UI_HTML = r"""<!DOCTYPE html>
 
   .page-actions { display: flex; align-items: center; gap: 7px; }
 
-  /* Segmented Control */
-  .seg-ctrl {
-    display: inline-flex;
-    background: var(--bg-subtle);
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 2.5px;
-    gap: 2px;
-  }
-  .seg-btn {
-    border: 0;
-    background: transparent;
-    color: var(--text-2);
-    font-size: 11.5px;
-    font-weight: 600;
-    padding: 5px 10px;
-    border-radius: 7.5px;
-    cursor: pointer;
-    transition: all 0.15s ease;
-    white-space: nowrap;
-  }
-  .seg-btn.active {
-    background: var(--surface);
-    color: var(--text);
-    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
-    font-weight: 700;
-  }
-
   .pill-btn {
     background: var(--surface);
     border: 1px solid var(--border);
@@ -731,10 +703,6 @@ UI_HTML = r"""<!DOCTYPE html>
     <div class="sidebar-footer">
       <div class="sidebar-btn-row">
         <button class="collapse-btn" onclick="toggleCompact()">미니 위젯</button>
-        <button class="theme-btn pin-toggle" aria-label="항상 위에 고정" aria-pressed="false"
-                onpointerdown="event.stopPropagation()" onmousedown="event.stopPropagation()" onclick="togglePin()">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12l-2 2v6l3 3v1H5v-1l3-3V5Z"/><path d="M12 15v7"/></svg>
-        </button>
         <button class="theme-btn" id="btnThemeToggle" onclick="toggleTheme()" title="라이트 / 다크 테마 전환"></button>
       </div>
       <div class="sidebar-meta">
@@ -769,13 +737,14 @@ UI_HTML = r"""<!DOCTYPE html>
         <span class="page-sub" id="pageSub">연동된 AI 모델별 실시간 한도와 리셋 일정을 한눈에 확인합니다</span>
       </div>
       <div class="page-actions">
-        <div class="seg-ctrl" id="modeSegCtrl">
-          <button class="seg-btn active" id="segUsed" onclick="setDisplayMode('used')">사용량</button>
-          <button class="seg-btn" id="segRem" onclick="setDisplayMode('remaining')">잔여량</button>
-        </div>
+        <button class="pill-btn active" id="btnDisplayMode" onclick="toggleDisplayMode()">사용량</button>
         <button class="pill-btn" id="btnGlobalRefresh" onclick="manualGlobalRefresh()" title="전체 강제 새로고침 (5초 쿨다운)">
           <svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
           <span>새로고침</span>
+        </button>
+        <button class="pill-btn pin-toggle" aria-label="항상 위에 고정" aria-pressed="false"
+                onpointerdown="event.stopPropagation()" onmousedown="event.stopPropagation()" onclick="togglePin()">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12l-2 2v6l3 3v1H5v-1l3-3V5Z"/><path d="M12 15v7"/></svg>
         </button>
       </div>
     </header>
@@ -908,10 +877,12 @@ UI_HTML = r"""<!DOCTYPE html>
   }
 
   function updateModeHeaderUI() {
-    document.getElementById("segUsed")?.classList.toggle("active", displayMode === "used");
-    document.getElementById("segRem")?.classList.toggle("active", displayMode === "remaining");
-    const cBtn = document.getElementById("btnDisplayModeCompact");
-    if (cBtn) cBtn.textContent = displayMode === "used" ? "사용량" : "잔여량";
+    const used = displayMode === "used";
+    for (const id of ["btnDisplayMode", "btnDisplayModeCompact"]) {
+      const btn = document.getElementById(id);
+      btn.textContent = used ? "사용량" : "잔여량";
+      btn.title = used ? "잔여량으로 전환" : "사용량으로 전환";
+    }
     const sBtn = document.getElementById("btnDisplayModeSettings");
     if (sBtn) sBtn.textContent = displayMode === "used" ? "사용량 기준" : "잔여량 기준";
   }
