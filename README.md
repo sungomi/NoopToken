@@ -6,137 +6,189 @@
 
 <p align="center">
   <strong>Antigravity · Claude · Cursor · ChatGPT (Codex)</strong><br />
-  4대 AI 코딩 에이전트의 <strong>공식 한도(5시간 · 주간 · 월간)</strong>를 바탕화면에서 실시간으로 확인하는 데스크톱 위젯
+  AI 코딩 도구 4개의 남은 한도를 바탕화면에서 한눈에 확인하는 데스크톱 위젯
 </p>
 
 <p align="center">
   <a href="https://github.com/sungomi/NoopToken/releases/latest">
-    <img src="https://img.shields.io/github/v/release/sungomi/NoopToken?color=5b67f5&label=Latest&style=flat-square" alt="Latest Release" />
+    <img src="https://img.shields.io/github/v/release/sungomi/NoopToken?color=5b67f5&label=Latest&style=flat-square" alt="최신 버전" />
   </a>
-  <img src="https://img.shields.io/badge/Platform-macOS%20%7C%20Windows-0f172a?style=flat-square" alt="Platform" />
-  <img src="https://img.shields.io/badge/License-MIT-10b981?style=flat-square" alt="License" />
+  <img src="https://img.shields.io/badge/Platform-macOS%20%7C%20Windows-0f172a?style=flat-square" alt="macOS와 Windows 지원" />
+  <img src="https://img.shields.io/badge/License-MIT-10b981?style=flat-square" alt="MIT 라이선스" />
 </p>
-
-> **코딩/파이썬 설치가 전혀 필요 없습니다!** 아래에서 본인 운영체제(Windows 또는 macOS)에 맞는 파일 하나만 받아 바로 실행하세요.
 
 <p align="center">
-  <img src="assets/screenshot.png" width="760" alt="NoopToken 메인 대시보드 (라이트 모드)" />
+  <img src="assets/screenshot.png" width="820" alt="네 가지 AI 도구의 한도를 모아 보여주는 NoopToken 대시보드" />
 </p>
+
+<p align="center"><sub>이 문서의 화면 속 수치와 계정은 예시입니다.</sub></p>
+
+AI 코딩 도구를 여러 개 쓰면 어디에 얼마나 남았는지 매번 따로 확인해야 합니다. NoopToken은 5시간·주간·월간 한도와 리셋까지 남은 시간을 한 화면에 모아 줍니다.
+
+[다운로드](#다운로드) · [볼 수 있는 한도](#볼-수-있는-한도) · [기능](#기능) · [계정 연동 방법](#계정-연동-방법) · [처음 실행할 때](#처음-실행할-때) · [자주 묻는 질문](#자주-묻는-질문)
 
 ---
 
-## 📥 바로 다운로드 (최신 릴리즈)
+## 다운로드
 
-| 운영체제 | 다운로드 링크 (클릭 시 바로 다운로드) | 실행 방법 |
+파이썬 설치 없이 파일 하나만 받으면 됩니다.
+
+| 운영체제 | 받기 | 실행 방법 |
 | :--- | :--- | :--- |
-| **🪟 Windows (PC)** | **[👉 NoopToken-Windows.exe 다운로드](https://github.com/sungomi/NoopToken/releases/latest/download/NoopToken-Windows.exe)** | 다운로드한 **`.exe` 파일을 더블클릭**하면 바로 실행됩니다. |
-| **🍎 macOS (Mac)** | **[👉 NoopToken-macOS.dmg 다운로드](https://github.com/sungomi/NoopToken/releases/latest/download/NoopToken-macOS.dmg)** | **`.dmg` 파일을 열어 `NoopToken.app`을 `Applications` 폴더로 드래그**한 뒤 실행하세요. |
+| **Windows** | [**NoopToken-Windows.exe**](https://github.com/sungomi/NoopToken/releases/latest/download/NoopToken-Windows.exe) | 더블클릭하면 바로 실행됩니다. |
+| **macOS** | [**NoopToken-macOS.dmg**](https://github.com/sungomi/NoopToken/releases/latest/download/NoopToken-macOS.dmg) | 열어서 `NoopToken.app`을 `응용 프로그램` 폴더로 옮긴 뒤 실행합니다. |
 
-- 전체 릴리즈 내역 보기: **[GitHub Releases](https://github.com/sungomi/NoopToken/releases/latest)**
-
----
-
-## ✨ 주요 기능 상세 안내
-
-### 1. 실시간 통합 대시보드 & 상태 리본
-- **상단 상태 리본**: 현재 PC에서 **실행 중인 AI 앱(초록 점 자동 감지)**, **최대 사용률**, **가장 가까운 리셋 일정**을 한 줄로 요약해 보여줍니다.
-- **4대 AI 에이전트 공식 한도 조회**:
-  - **Antigravity**: Google 공식 OAuth API 모델 그룹(`Gemini Models`, `Claude and GPT models`)별 **5시간(5h) / 주간(Weekly)** 한도
-  - **Claude (Pro / Max / Claude Code)**: **5시간(5h) / 주간(Weekly)** 및 모델별 세부 주간 한도
-  - **Cursor**: 월간 Fast Requests 사용량 · 잔여 횟수 및 리셋 주기
-  - **ChatGPT / Codex**: **5시간(5h) / 주간(Weekly)** 및 코드 리뷰 한도
-- **원형 게이지 + 정밀 바**: 카드마다 대표 사용률을 원형 링으로 표시하고, 내부에 5시간·주간 한도와 남은 리셋 시간을 깔끔하게 분리해 보여줍니다.
-- **자유로운 배치 & 개별 새로고침**: 카드·모델 그룹을 마우스로 드래그(`⋮⋮`)해 순서를 바꿀 수 있으며, 전체·개별 새로고침 버튼(5초 쿨다운 적용)으로 즉시 갱신할 수 있습니다.
+경고 창이 뜨면 [처음 실행할 때](#처음-실행할-때)를 보세요. 이전 버전은 [Releases](https://github.com/sungomi/NoopToken/releases)에 있습니다.
 
 ---
 
-### 2. 사용량(`% 사용`) ↔ 잔여량(`% 남음`) 원클릭 전환
-상단 헤더의 **`사용량 | 잔여량`** 토글 버튼으로 "얼마나 썼는지(`% 사용`)"와 "얼마나 남았는지(`% 남음`)" 기준을 즉시 전환할 수 있습니다.
+## 볼 수 있는 한도
+
+| 도구 | 표시하는 한도 |
+| :--- | :--- |
+| **Antigravity** | Gemini 모델, Claude·GPT 모델 그룹별 5시간·주간 한도 |
+| **Claude** | 5시간·주간 한도. 계정에 따라 Opus·Sonnet 주간 한도 추가 |
+| **Cursor** | 이번 달 Fast Requests 사용률과 남은 횟수 |
+| **ChatGPT / Codex** | 5시간·주간 한도 |
+
+- 한도는 각 서비스가 돌려주는 값 그대로입니다. 비율로만 제공되는 한도는 실제 토큰 개수와 다를 수 있습니다.
+- Antigravity가 Gemini 주간 한도를 주지 않는 계정에서는 `주간 한도 · Google에서 별도 수치 미제공`이라고 표시합니다.
+
+---
+
+## 기능
+
+### 대시보드
+
+연동한 도구가 카드로 나타납니다.
+
+- **맨 위 요약 줄**: 지금 실행 중인 도구, 가장 많이 쓴 도구, 가장 먼저 돌아오는 리셋 시간을 보여줍니다.
+- **원형 게이지**: 그 모델 그룹에서 가장 빠듯한 한도입니다.
+- **막대**: 5시간·주간 한도의 비율과 리셋까지 남은 시간입니다.
+- **색**: 50% 이상 남으면 초록, 20% 이상이면 노랑, 그 밑이면 빨강입니다.
+- **초록 점**: 그 도구가 지금 이 컴퓨터에서 실행 중이라는 뜻입니다.
+- **순서와 접기**: 카드와 모델 그룹의 제목 줄을 끌면 순서가 바뀌고, 누르면 접힙니다. 순서는 저장됩니다.
+- **새로고침**: 화면은 15초마다 저절로 갱신됩니다. 오른쪽 위 버튼은 전체를, 카드의 `↻`는 그 도구만 바로 갱신합니다. 한 번 누르면 5초 뒤에 다시 누를 수 있습니다.
+
+### 사용량과 잔여량 바꿔 보기
+
+오른쪽 위 `사용량` 버튼을 누르면 `잔여량`으로 바뀌고, 모든 게이지가 "얼마나 남았는지" 기준으로 다시 그려집니다.
 
 <p align="center">
-  <img src="assets/screenshots/remaining-mode.png" width="740" alt="잔여량 기준 표시 화면" />
+  <img src="assets/screenshots/remaining-mode.png" width="740" alt="잔여량 기준으로 바꾼 대시보드" />
+</p>
+
+### 미니 위젯과 항상 위 고정
+
+왼쪽 아래 `미니 위젯`을 누르면 420×560 크기의 작은 창으로 줄어듭니다. 코딩 화면 옆에 띄워 두기 좋습니다.
+
+- **압정 버튼**: 다른 창 위에 항상 떠 있게 합니다. 전체 창과 미니 위젯 어디서든 누를 수 있고, 다시 켜도 유지됩니다.
+- **확장**: 전체 창으로 돌아갑니다.
+
+<p align="center">
+  <img src="assets/screenshots/mini-widget.png" width="400" alt="미니 위젯" />
+</p>
+
+### 모델과 계정 자세히 보기
+
+- 모델 그룹 이름이나 원형 게이지를 누르면 **그 한도를 함께 쓰는 모델 목록**이 나옵니다.
+- 도구 이름을 누르면 **로그인 계정, 플랜, 실행 상태, 다음 리셋**이 나옵니다.
+
+| 모델 목록 | 계정 정보 |
+| :---: | :---: |
+| <img src="assets/screenshots/models.png" width="420" alt="모델 그룹에 포함된 모델 목록" /> | <img src="assets/screenshots/account-info.png" width="420" alt="연동한 계정의 상세 정보" /> |
+
+### 라이트와 다크
+
+처음에는 라이트로 시작합니다. 왼쪽 아래 달 모양 버튼이나 `설정`에서 바꾸면 Windows에서는 창 제목 표시줄 색도 같이 바뀝니다.
+
+<p align="center">
+  <img src="assets/screenshots/dark-mode.png" width="740" alt="다크 모드 대시보드" />
+</p>
+
+### 알림과 업데이트
+
+- **한도 알림**: 사용량이 80%, 90%에 도달하거나 한도가 리셋되면 데스크톱 알림을 보냅니다. `설정`에서 끌 수 있습니다.
+- **업데이트**: 새 버전이 나오면 위쪽에 알림 줄이 뜹니다. `자동 업데이트`를 누르면 다운로드부터 교체, 재시작까지 끝납니다. 직접 확인하려면 `설정 → 업데이트 확인`을 누르세요.
+
+<p align="center">
+  <img src="assets/screenshots/settings.png" width="740" alt="테마, 표시 기준, 알림, 업데이트 설정" />
 </p>
 
 ---
 
-### 3. 미니 위젯 모드 (컴팩트 플로팅)
-좌측 하단 **`미니 위젯`** 버튼을 누르면 `420×560` 크기의 슬림한 플로팅 위젯으로 축소됩니다.
-- **연동된 AI 앱만 집중 표시**하여 코딩 중 화면 한쪽에 띄워두고 실시간 잔여 한도를 확인하기 좋습니다.
-- 상단 **`확장`** 버튼으로 언제든 전체 대시보드로 돌아갈 수 있습니다.
+## 계정 연동 방법
+
+`계정 연동` 탭에서 쓰는 도구만 연결하면 됩니다. Chrome이 설치되어 있으면 Chrome에서 로그인 창이 열립니다.
 
 <p align="center">
-  <img src="assets/screenshots/mini-widget.png" width="380" alt="NoopToken 미니 위젯 모드" />
+  <img src="assets/screenshots/accounts.png" width="740" alt="계정 연동 탭" />
 </p>
 
----
+| 도구 | 방법 |
+| :--- | :--- |
+| **Antigravity** | `Google 계정으로 로그인`을 누르고 로그인하면 끝입니다. |
+| **ChatGPT / Codex** | `ChatGPT / Codex 공식 로그인`을 누르고 로그인하면 끝입니다. |
+| **Claude** | `Claude 공식 로그인`을 누르고 승인한 뒤, 화면에 나온 인증코드를 앱에 붙여넣고 `연동`을 누릅니다. |
+| **Cursor** | Cursor 앱에 로그인되어 있으면 자동으로 연동됩니다. 안 되면 `Cursor 로그인`을 누르고 `WorkosCursorSessionToken` 값을 붙여넣습니다. |
 
-### 4. 화이트(라이트) 기본 테마 & 다크 모드 전환
-- 기본적으로 깔끔한 **화이트(라이트) 디자인**으로 실행되며, 좌측 하단 달/해 아이콘 또는 설정 탭에서 **다크 모드**로 언제든 전환할 수 있습니다.
-- Windows 10/11에서는 테마 전환 시 **네이티브 창 타이틀바 색상도 함께 실시간 동기화**되며, Per-Monitor V2 DPI 스케일링을 지원해 고해상도 모니터에서도 선명합니다.
-
-<p align="center">
-  <img src="assets/screenshots/dark-mode.png" width="740" alt="NoopToken 다크 모드" />
-</p>
-
----
-
-### 5. 원클릭 계정 연동 관리
-좌측 **`계정 연동`** 탭에서 4대 AI 에이전트의 연결 상태를 한눈에 관리할 수 있습니다.
-- **Chrome 기본 프로필 연동**: 크롬이 설치되어 있으면 기존 로그인된 크롬 창이 바로 열려 클릭 한 번으로 계정을 연동할 수 있습니다.
-- **상세 정보 · 재연동 · 연동 해제**: 연결된 플랜/계정 정보를 확인하거나 원클릭으로 재연동·해제할 수 있습니다.
-- **업데이트 시 로그인 영구 유지**: 모든 인증 토큰과 설정은 `~/.nooptoken.json`에 별도 보관되어 앱을 업데이트하거나 재설치해도 로그인이 유지됩니다.
-
-<p align="center">
-  <img src="assets/screenshots/accounts.png" width="740" alt="계정 연동 관리 탭" />
-</p>
+**로그인 정보는 내 컴퓨터에만 저장됩니다.** 사용자 폴더의 `.nooptoken.json`에 설정과 함께 보관되므로 업데이트해도 다시 로그인할 필요가 없습니다. 이 파일에는 로그인 토큰이 암호화되지 않은 채 들어 있으니 다른 사람에게 보내지 마세요. `연동 해제`를 누르면 그 도구의 토큰이 지워집니다.
 
 ---
 
-### 6. 맞춤 설정 · 임계치 데스크톱 알림 · 자동 업데이트
-좌측 **`설정`** 탭에서 위젯 동작을 원하는 대로 제어할 수 있습니다.
-- **한도 임계치 · 리셋 알림**: 사용량이 **80% / 90%에 도달**하거나 **한도가 리셋**될 때 macOS / Windows 네이티브 데스크톱 알림을 보냅니다.
-- **창 항상 위에 고정**: 다른 작업 창 위에 NoopToken을 항상 띄워 둘 수 있습니다.
-- **원클릭 자동 업데이트**: GitHub 최신 릴리즈를 자동 확인하며, 새 버전 출시 시 **`자동 업데이트`** 버튼 한 번으로 다운로드·교체·재시작까지 완료됩니다.
+## 처음 실행할 때
 
-<p align="center">
-  <img src="assets/screenshots/settings.png" width="740" alt="설정 탭 화면" />
-</p>
+개인이 배포하는 앱이라 처음 한 번 경고가 뜰 수 있습니다.
 
----
+**Windows**
 
-## 🖥️ 처음 실행할 때 안내
+`Windows의 PC 보호` 창이 뜨면 **`추가 정보` → `실행`** 을 누릅니다.
 
-### 1. Windows PC 사용자
-1. **[NoopToken-Windows.exe](https://github.com/sungomi/NoopToken/releases/latest/download/NoopToken-Windows.exe)** 를 다운로드해 더블클릭합니다.
-2. *"Windows의 PC 보호 (SmartScreen)"* 안내가 뜨면 **`추가 정보(More info)` → `실행(Run anyway)`** 을 누르면 바로 실행됩니다.
+**macOS**
 
-### 2. Mac (macOS) 사용자
-1. **[NoopToken-macOS.dmg](https://github.com/sungomi/NoopToken/releases/latest/download/NoopToken-macOS.dmg)** 를 열어 **`NoopToken.app`** 을 **`Applications(응용 프로그램)`** 폴더로 드래그합니다.
-2. 최초 실행 시 *"개발자를 확인할 수 없습니다 / 악성 코드가 없음을 확인할 수 없습니다"* 안내가 뜨면:
-   - `시스템 설정 → 개인정보 보호 및 보안` 하단에서 **`확인 없이 열기`** 를 누르거나,
-   - 터미널에서 아래 명령어를 한 번 실행한 뒤 여세요:
-     ```bash
-     xattr -dr com.apple.quarantine "/Applications/NoopToken.app"
-     ```
+1. `NoopToken.app`을 `응용 프로그램` 폴더로 옮깁니다.
+2. 열리지 않으면 **`시스템 설정 → 개인정보 보호 및 보안`** 아래쪽에서 **`확인 없이 열기`** 를 누릅니다.
+3. 그래도 안 되면 터미널에서 아래 명령을 한 번 실행합니다.
+
+```bash
+xattr -dr com.apple.quarantine "/Applications/NoopToken.app"
+```
 
 ---
 
-## 🔐 다운로드한 파일 확인하기 (선택)
+## 자주 묻는 질문
 
-릴리스마다 `SHA256SUMS`(파일 지문표)와 `SHA256SUMS.sig`(sungomi의 서명)가 함께 올라갑니다.
-받은 파일의 지문을 아래 명령으로 확인하고, `SHA256SUMS`에 적힌 값과 같으면 원본 그대로입니다.
+| 증상 | 해결 |
+| :--- | :--- |
+| 대시보드가 비어 있어요 | `계정 연동` 탭에서 쓰는 도구를 먼저 연결하세요. |
+| 숫자가 바로 안 바뀌어요 | 서비스에 너무 자주 묻지 않도록 잠시 보관한 값을 씁니다(Claude 45초, Cursor·Codex 15초, Antigravity 10초). 바로 보려면 새로고침을 누르세요. |
+| 숫자가 오래 그대로예요 | 서비스가 응답하지 않으면 마지막으로 받은 값을 보여줍니다. 계속되면 `계정 연동 → 재연동`을 누르세요. |
+| Claude 인증에 실패해요 | 코드를 빠짐없이 복사했는지 확인하고, `Claude 공식 로그인`부터 다시 해 보세요. |
+
+---
+
+## 소스로 실행하기
+
+Python 3.9 이상이 필요합니다.
+
+```bash
+git clone https://github.com/sungomi/NoopToken.git
+cd NoopToken
+pip install -r requirements.txt
+python widget.py
+```
+
+창 없이 터미널에서 한도만 보려면 `python widget.py --cli`를 실행합니다.
+
+---
+
+## 다운로드한 파일 확인하기 (선택)
+
+릴리스마다 파일 지문이 적힌 `SHA256SUMS`가 함께 올라갑니다.
+받은 파일의 지문이 거기 적힌 값과 같으면 원본입니다.
 
 - Mac: `shasum -a 256 받은파일이름`
 - Windows (명령 프롬프트): `certutil -hashfile 받은파일이름 SHA256`
-
-서명까지 확인하려면 (Mac/Linux):
-
-```bash
-echo "353765157+sungomi@users.noreply.github.com $(curl -s https://api.github.com/users/sungomi/ssh_signing_keys | python3 -c "import sys,json;print(json.load(sys.stdin)[0][\"key\"])")" > sungomi_signers
-ssh-keygen -Y verify -f sungomi_signers -I 353765157+sungomi@users.noreply.github.com -n file -s SHA256SUMS.sig < SHA256SUMS
-```
-
-`Good "file" signature`가 나오면 sungomi가 서명한 지문표입니다.
 
 ---
 
@@ -144,4 +196,4 @@ ssh-keygen -Y verify -f sungomi_signers -I 353765157+sungomi@users.noreply.githu
 
 **sungomi** · [github.com/sungomi](https://github.com/sungomi)
 
-라이선스: [MIT License](LICENSE)
+각 서비스와 관계없는 개인 프로젝트입니다. 라이선스: [MIT License](LICENSE)

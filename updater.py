@@ -14,7 +14,7 @@ import requests
 
 APP_NAME = "NoopToken"
 APP_EN_NAME = "NoopToken"
-APP_VERSION = "1.4.0"
+APP_VERSION = "1.5.0"
 GITHUB_REPO = "sungomi/NoopToken"
 
 _CACHE_LOCK = threading.Lock()
@@ -218,16 +218,20 @@ rm -rf "{tmp_dir}"
     threading.Timer(0.5, lambda: os._exit(0)).start()
 
 
-def _apply_windows_update(asset_path: Path, tmp_dir: Path) -> None:
+def _apply_windows_update(asset_path: Path, tmp_dir: Path, gui_pid: int = 0) -> None:
     target_exe = Path(sys.executable).resolve()
     if not os.access(target_exe.parent, os.W_OK):
         subprocess.Popen(["explorer.exe", "/select,", str(asset_path)])
         raise RuntimeError("설치 폴더 쓰기 권한이 없어 다운로드 폴더를 열었습니다.")
 
     pid = os.getpid()
+    # The HTTP server runs in its own process, so the GUI must be closed too or the exe stays locked.
+    close_gui = f"taskkill /F /PID {int(gui_pid)} >NUL 2>&1" if gui_pid and gui_pid != pid else "rem single process"
     bat_path = tmp_dir / "apply_update.bat"
     bat_content = f"""@echo off
+chcp 65001 >NUL
 setlocal
+set "PYINSTALLER_RESET_ENVIRONMENT=1"
 set "PID={pid}"
 set "SRC={asset_path}"
 set "DST={target_exe}"
@@ -238,6 +242,7 @@ if not errorlevel 1 (
   ping 127.0.0.1 -n 2 >NUL
   goto waitloop
 )
+{close_gui}
 
 set /a tries=0
 :moveloop
@@ -259,7 +264,7 @@ rmdir /S /Q "{tmp_dir}" >NUL 2>&1
     threading.Timer(0.5, lambda: os._exit(0)).start()
 
 
-def start_update() -> Dict[str, Any]:
+def start_update(gui_pid: int = 0) -> Dict[str, Any]:
     """Start downloading and applying the latest release update."""
     with _CACHE_LOCK:
         if _UPDATE_STATUS["state"] in ("downloading", "applying"):
@@ -288,7 +293,7 @@ def start_update() -> Dict[str, Any]:
             if platform.system() == "Darwin":
                 _apply_macos_update(dest_path, tmp_dir)
             elif platform.system() == "Windows":
-                _apply_windows_update(dest_path, tmp_dir)
+                _apply_windows_update(dest_path, tmp_dir, gui_pid)
             else:
                 webbrowser.open(info["release_url"])
                 _set_status("done", 100, "릴리즈 페이지를 열었습니다.")

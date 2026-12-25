@@ -941,10 +941,13 @@ UI_HTML = r"""<!DOCTYPE html>
 
   function shortBarTag(name) {
     const l = String(name || "").toLowerCase();
-    if (l.includes("5시간") || l.includes("5h")) return "5h";
-    if (l.includes("주간") || l.includes("weekly")) return "Weekly";
     if (l.includes("opus")) return "Opus";
     if (l.includes("sonnet")) return "Sonnet";
+    if (l.includes("5시간") || l.includes("5h")) return "5h";
+    if (l.includes("주간") || l.includes("weekly")) return "Weekly";
+    if (l.includes("fast requests")) return "Fast";
+    if (l.includes("standard requests")) return "Standard";
+    if (l.includes("long context")) return "Long";
     return name;
   }
 
@@ -1039,6 +1042,27 @@ UI_HTML = r"""<!DOCTYPE html>
     } catch (e) {}
   }
 
+  function resetMinutes(text) {
+    const t = String(text || "");
+    if (t.includes("곧 리셋")) return 0;
+    if (!t.includes("후 리셋")) return Infinity;
+    const num = re => Number((t.match(re) || [])[1] || 0);
+    return num(/(\d+)일/) * 1440 + num(/(\d+)시간/) * 60 + num(/(\d+)분/);
+  }
+
+  function findNextReset(providers) {
+    let best = null;
+    providers.forEach(p => {
+      const texts = [p.reset_text];
+      (p.boxes || []).forEach(box => (box.bars || []).forEach(bar => texts.push(bar.reset_text)));
+      texts.forEach(text => {
+        const mins = resetMinutes(text);
+        if (mins !== Infinity && (!best || mins < best.mins)) best = { name: p.name, reset_text: text, mins };
+      });
+    });
+    return best;
+  }
+
   function renderStatusRibbon(orderedProviders) {
     const el = document.getElementById("statusRibbon");
     if (!el || compactMode) { if (el) el.innerHTML = ""; return; }
@@ -1049,7 +1073,7 @@ UI_HTML = r"""<!DOCTYPE html>
       const used = Math.round((100 - (Number(p.remaining_pct) || 0)) * 10) / 10;
       if (!peak || used > peak.used) peak = { name: p.name, used, rem: p.remaining_pct };
     });
-    const nextReset = logged.find(p => p.reset_text) || logged[0];
+    const nextReset = findNextReset(logged);
     el.innerHTML = `
       <div class="ribbon-stat">
         <span class="ribbon-dot" style="background:${running.length ? 'var(--ok)' : 'var(--text-3)'};box-shadow:${running.length ? '0 0 0 3px var(--ok-soft)' : 'none'}"></span>
@@ -2199,7 +2223,7 @@ class LocalHTTPHandler(BaseHTTPRequestHandler):
 
     def do_POST(self):
         if self.path == "/api/update/start":
-            data = json.dumps(start_update(), ensure_ascii=False).encode("utf-8")
+            data = json.dumps(start_update(gui_pid=self.gui_pid), ensure_ascii=False).encode("utf-8")
             self.send_response(200)
             self.send_header("Content-Type", "application/json; charset=utf-8")
             self.end_headers()

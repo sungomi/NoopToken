@@ -61,10 +61,16 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           path: artifacts
+      - name: Write SHA256SUMS
+        run: |
+          mkdir -p dist
+          cp artifacts/*/NoopToken-* dist/
+          cd dist && sha256sum NoopToken-* > SHA256SUMS && cat SHA256SUMS
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
           files: |
-            artifacts/NoopToken-macOS/NoopToken-macOS.dmg
-            artifacts/NoopToken-Windows/NoopToken-Windows.exe
+            dist/NoopToken-macOS.dmg
+            dist/NoopToken-Windows.exe
+            dist/SHA256SUMS
           generate_release_notes: true
