@@ -226,23 +226,17 @@ def _apply_windows_update(asset_path: Path, tmp_dir: Path, gui_pid: int = 0) -> 
 
     pid = os.getpid()
     # The HTTP server runs in its own process, so the GUI must be closed too or the exe stays locked.
-    close_gui = f"taskkill /F /PID {int(gui_pid)} >NUL 2>&1" if gui_pid and gui_pid != pid else "rem single process"
+    close_apps = "\n".join(f"taskkill /F /PID {p} >NUL 2>&1" for p in {pid, int(gui_pid) or pid})
     bat_path = tmp_dir / "apply_update.bat"
     bat_content = f"""@echo off
 chcp 65001 >NUL
 setlocal
 set "PYINSTALLER_RESET_ENVIRONMENT=1"
-set "PID={pid}"
 set "SRC={asset_path}"
 set "DST={target_exe}"
 
-:waitloop
-tasklist /FI "PID eq %PID%" 2>NUL | find /I "%PID%" >NUL
-if not errorlevel 1 (
-  ping 127.0.0.1 -n 2 >NUL
-  goto waitloop
-)
-{close_gui}
+ping 127.0.0.1 -n 3 >NUL
+{close_apps}
 
 set /a tries=0
 :moveloop
@@ -259,8 +253,15 @@ rmdir /S /Q "{tmp_dir}" >NUL 2>&1
 """
     bat_path.write_text(bat_content, encoding="utf-8")
     _set_status("applying", 100, "업데이트 적용 후 재시작 중...")
-    flags = getattr(subprocess, "CREATE_NO_WINDOW", 0x08000000) | getattr(subprocess, "DETACHED_PROCESS", 0x00000008)
-    subprocess.Popen(["cmd.exe", "/c", str(bat_path)], creationflags=flags, close_fds=True)
+    # CREATE_NO_WINDOW alone: with DETACHED_PROCESS there is no console and console tools can hang.
+    subprocess.Popen(
+        ["cmd.exe", "/c", str(bat_path)],
+        creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0x08000000),
+        stdin=subprocess.DEVNULL,
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+        close_fds=True,
+    )
     threading.Timer(0.5, lambda: os._exit(0)).start()
 
 
